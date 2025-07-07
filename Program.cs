@@ -31,8 +31,17 @@ builder.Services.Configure<RequestLocalizationOptions>(options =>
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddMemoryCache();
 
-builder.Services.AddScoped<Systems.SecureTokenService>();
+builder.Services.AddScoped<Systems.SecureTokenService>(sp =>
+{
+    var logger = sp.GetRequiredService<ILogger<Systems.SecureTokenService>>();
+    var localizer = sp.GetRequiredService<Microsoft.Extensions.Localization.IStringLocalizer<Resources.SharedMessage>>();
+    var common = sp.GetRequiredService<Systems.ATNCommon>();
+    var config = sp.GetRequiredService<IConfiguration>();
+    var cache = sp.GetRequiredService<Microsoft.Extensions.Caching.Memory.IMemoryCache>();
+    return new Systems.SecureTokenService(logger, localizer, common, config, cache);
+});
 builder.Services.AddScoped<Systems.ATNCommon>();
 // ------------------- Application -------------------
 var app = builder.Build();

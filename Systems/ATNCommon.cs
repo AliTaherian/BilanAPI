@@ -9,17 +9,13 @@ namespace Systems
     {
         #region static variable definition
         /// <summary>
-        /// کلید 36 بایتی برای امضاء توکن جی‌دبلیوتی
+        /// کلید 36 بایتی برای امضاء توکن جی‌دبلیوتی که فقط سرور باید از آن آگاه باشد و برای کلاینت ارسال نمی‌شود
         /// </summary>
         internal static byte[] jwtSigningKey = Encoding.UTF8.GetBytes("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
         /// <summary>
-        /// کلید 32 بایتی برای رمزنگاری توکن جی‌دبلیوتی
+        /// کلید 32 بایتی برای رمزنگاری توکن جی‌دبلیوتی که فقط سرور باید از آن آگاه باشد و برای کلاینت ارسال نمی‌شود
         /// </summary>
         internal static byte[] jwtEncryptionKey = Encoding.UTF8.GetBytes("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
-        /// <summary>
-        /// کلید 32 بایتی برای رمزنگاری بدنه داده 
-        /// </summary>
-        internal static byte[] AesKey = Encoding.UTF8.GetBytes("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
         /// <summary>
         /// مدت زمان اعتبار توکن جی‌دبلیوتی بر حسب ساعت 
         /// </summary>
@@ -50,8 +46,6 @@ namespace Systems
                 throw new Exception("jwtSigningKey باید حداقل ۳۲ بایت باشد");
             if (jwtEncryptionKey.Length != 32)
                 throw new Exception("jwtEncryptionKey باید دقیقا ۳۲ بایت باشد");
-            if (AesKey.Length != 32)
-                throw new Exception("AesKey باید دقیقا ۳۲ بایت باشند");
         }
 
         /// <summary>

@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace Systems
 {
@@ -16,16 +17,69 @@ namespace Systems
     /// </summary>
     public class SecureTokenService
     {
-        private readonly Systems.ATNCommon _common;
+        private readonly ATNCommon _common;
+        private readonly IMemoryCache _cache;
+        private readonly string _rsaPublicKeyBase64;
         private readonly ILogger<SecureTokenService> _logger;
         private readonly IStringLocalizer<Resources.SharedMessage> _localizer;
 
-        public SecureTokenService(ILogger<SecureTokenService> logger, IStringLocalizer<Resources.SharedMessage> localizer, Systems.ATNCommon common)
+        public SecureTokenService(ILogger<SecureTokenService> logger, 
+                                  IStringLocalizer<Resources.SharedMessage> localizer, 
+                                  ATNCommon common, 
+                                  IConfiguration config,
+                                  IMemoryCache cache)
         {
+            _cache = cache;
             _logger = logger;
             _common = common;
             _localizer = localizer;
+            _rsaPublicKeyBase64 = config["RsaPublicKey"] ?? throw new Exception("کلید عمومی RSA در appsettings.json یافت نشد");
         }
+
+
+        /// <summary>
+        /// این متد یک کلید (ای‌ایی‌اس) قوی و تصادفی تولید می‌کند و آن را با کلید عمومی (آر‌اس‌ای) که از سمت کاربر ارسال شده رمزنگاری می‌نماید
+        /// <para>این کلید (ای‌ایی‌اس) تا زمان ریستارت سرور برای همه کاربران یکسان و قابل استفاده میباشد</para>
+        /// </summary>
+        /// <param name="publicRsaBase64">کلید عمومی (آر‌اس‌ای) به صورت رشته بیس۶۴</param>
+        /// <returns>کلید (ای‌ایی‌اس) رمزنگاری‌شده با (آر‌اس‌ای) در قالب بیس۶۴، یا پیام خطا در صورت بروز مشکل</returns>
+        public Models.ResultModel<string> GenerateEncryptedAesKey()
+        {
+            try
+            {
+                _logger.LogInformation(_localizer["AesKeyGenerationRequested"]);
+
+                // تولید کلید ۳۲ بایتی (ای‌ایی‌اس) ۲۵۶ بیت
+                using var aes = Aes.Create();
+                aes.KeySize = 256;
+                aes.GenerateKey();
+                var aesKey = aes.Key;
+
+                // ذخیره در کش سرور که تا زمان ریستارت سرور برای همه کاربران قابل استفاده خواهد بود
+                _cache.Set(Constants.CacheKeys.AesKey, aesKey);
+
+                // تبدیل کلید عمومی (آر‌اس‌ای) از بیس۶۴ به آرایه بایت و بارگذاری در (آر‌اس‌ای) ایجاد شده
+                using var rsa = RSA.Create();
+                rsa.ImportSubjectPublicKeyInfo(Convert.FromBase64String(_rsaPublicKeyBase64), out _);
+
+                // رمزنگاری کلید (ای‌ایی‌اس) با استفاده از کلید عمومی (آر‌اس‌ای) ورودی به تابع
+                var encryptedKey = rsa.Encrypt(aesKey, RSAEncryptionPadding.OaepSHA256);
+
+                // تبدیل کلید رمزنگاری‌شده به رشته بیس۶۴
+                var resultBase64 = Convert.ToBase64String(encryptedKey);
+
+                _logger.LogInformation(_localizer["AesKeyGenerationSucceeded"]);
+                return Models.ResultModel<string>.Success(_common.Successes.Success, resultBase64);
+            }
+            catch (Exception ex)
+            {
+                string methodName = nameof(GenerateEncryptedAesKey);
+                _logger.LogError(ex, _localizer["UnexpectedErrorInMethod"], methodName, ex.Message);
+                return Models.ResultModel<string>.Failure(_common.Errors.UnknownError);
+            }
+        }
+
+
 
         /// <summary>
         /// اين متد ابتدا داده لاگين رمزنگاري‌شده با ای‌ایی‌اس را رمزگشايي مي‌کند. چون ممکن است اس‌اس‌ال نداشته باشیم، نام کاربری و پسورد را رمزنگاری شده گرفتیم
@@ -39,10 +93,17 @@ namespace Systems
         {
             try
             {
+
+                var Keyresult = Helpers.CacheHelper.GetFromCache<byte[]>(_cache, Constants.CacheKeys.AesKey, _logger, _localizer,_common.Errors, _localizer["AesKeyRetrievedSuccessfully"]);
+
+                if (Keyresult.Data == null)
+                    return Models.ResultModel<string>.Failure(_common.Errors.ServiceUnavailable);
+
+
                 _logger.LogInformation(_localizer["DecryptingLoginData"]);
 
                 // رمزگشایی داده ورودی که با (ای‌ایی‌اس) رمزنگاری شده است
-                var decryptedJson = DecryptAes(encryptedLoginData, ATNCommon.AesKey);
+                var decryptedJson = DecryptAes(encryptedLoginData, Keyresult.Data);
 
                 // تبدیل رشته جیسون به دیکشنری
                 var credential = JsonSerializer.Deserialize<Models.User>(decryptedJson);
@@ -151,7 +212,7 @@ namespace Systems
             catch (Exception ex)
             {
                 string methodName = nameof(DecryptAndValidateToken);
-                _logger.LogError(ex, _localizer["UnexpectedErrorInMethod"], methodName, ex.Message); 
+                _logger.LogError(ex, _localizer["UnexpectedErrorInMethod"], methodName, ex.Message);
                 return Models.ResultModel<ClaimsPrincipal>.Failure(_common.Errors.UnknownError);
             }
         }

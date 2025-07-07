@@ -18,6 +18,7 @@ namespace Controllers
         private readonly IStringLocalizer<Resources.SharedMessage> _localizer;
         #endregion
 
+        #region  Constructors
         /// <summary>
         /// سازنده کنترلر
         /// </summary>
@@ -28,6 +29,29 @@ namespace Controllers
             _logger = logger;
             _localizer = localizer;
             _common = common;
+        }
+        #endregion
+
+        #region Controlleres
+        /// <summary>
+        /// تولید کلید (ای‌ایی‌اس) و بازگرداندن آن به صورت رمزنگاری‌شده با (آر‌اس‌ای) سرور
+        /// </summary>
+        /// <returns>رشته بیس۶۴ حاوی کلید (ای‌ایی‌اس) رمزنگاری‌شده با (آر‌اس‌ای) سرور</returns>
+        [HttpPost("getaeskey")]
+        public IActionResult GenerateEncryptedAesKey()
+        {
+            _logger.LogInformation(_localizer["AesKeyGenerationRequestReceived"]);
+
+            var result = _service.GenerateEncryptedAesKey();
+
+            if (result.Code != _common.Successes.Success.Code)
+            {
+                _logger.LogWarning(_localizer["AesKeyGenerationFailed"], result.Message);
+                return BadRequest(result);
+            }
+
+            _logger.LogInformation(_localizer["GeneratedAesKeyHasBeenSent"]);
+            return Ok(result);
         }
 
         /// <summary>
@@ -88,5 +112,6 @@ namespace Controllers
 
             return Ok(Models.ResultModel<object>.Success(_common.Successes.Success, userInfo));
         }
+        #endregion
     }
 }

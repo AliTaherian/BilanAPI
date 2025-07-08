@@ -26,7 +26,7 @@ namespace Helpers
             string key,
             ILogger logger,
             IStringLocalizer localizer,
-            Errors errors,
+            Resources.Errors errors,
             string successMessage)
         {
             if (!cache.TryGetValue(key, out T? value) || value == null)

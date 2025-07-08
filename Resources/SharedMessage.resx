@@ -181,6 +181,14 @@
     <value>توکن نامعتبر یا منقضی شده است</value>
     <comment>توکن نامعتبر یا منقضی شده است</comment>
   </data>
+  <data name="JwtEncryptionKeyLengthInvalid" xml:space="preserve">
+    <value>کلید رمزنگاری (جی‌دبلیو‌تی) باید دقیقا ۳۲ بایت باشد</value>
+    <comment>کلید رمزنگاری (جی‌دبلیو‌تی) باید دقیقا ۳۲ بایت باشد</comment>
+  </data>
+  <data name="JwtSigningKeyLengthInvalid" xml:space="preserve">
+    <value>کلید امضاء (جی‌دبلیو‌تی) باید حداقل ۳۲ بایت باشد</value>
+    <comment>کلید امضاء (جی‌دبلیو‌تی) باید حداقل ۳۲ بایت باشد</comment>
+  </data>
   <data name="KeyNotFoundOrExpired" xml:space="preserve">
     <value>کلید مورد نظر یافت نشد یا منقضی شده است</value>
     <comment>کلید مورد نظر یافت نشد یا منقضی شده است</comment>
@@ -216,6 +224,14 @@
   <data name="RateLimitExceeded" xml:space="preserve">
     <value>تعداد درخواست بیش از حد مجاز است</value>
     <comment>تعداد درخواست بیش از حد مجاز است</comment>
+  </data>
+  <data name="RsaPublicKeyInvalidFormat" xml:space="preserve">
+    <value>کلید عمومی (آر‌اس‌ای) دارای فرمت بیس64 معتبر نیست</value>
+    <comment>کلید عمومی (آر‌اس‌ای) دارای فرمت بیس64 معتبر نیست</comment>
+  </data>
+  <data name="RsaPublicKeyNotFound" xml:space="preserve">
+    <value>کلید عمومی (آر‌اس‌ای) در تنظیمات برنامه یافت نشد</value>
+    <comment>کلید عمومی (آر‌اس‌ای) در تنظیمات برنامه یافت نشد</comment>
   </data>
   <data name="ServiceUnavailable" xml:space="preserve">
     <value>سرویس موقتاً در دسترس نیست</value>

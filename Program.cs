@@ -33,16 +33,16 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddMemoryCache();
 
-builder.Services.AddScoped<Systems.SecureTokenService>(sp =>
+builder.Services.AddScoped<Resources.MessageProvider>();
+builder.Services.AddScoped<Services.SecureTokenService>(sp =>
 {
-    var logger = sp.GetRequiredService<ILogger<Systems.SecureTokenService>>();
+    var logger = sp.GetRequiredService<ILogger<Services.SecureTokenService>>();
     var localizer = sp.GetRequiredService<Microsoft.Extensions.Localization.IStringLocalizer<Resources.SharedMessage>>();
-    var common = sp.GetRequiredService<Systems.ATNCommon>();
+    var message = sp.GetRequiredService<Resources.MessageProvider>();
     var config = sp.GetRequiredService<IConfiguration>();
     var cache = sp.GetRequiredService<Microsoft.Extensions.Caching.Memory.IMemoryCache>();
-    return new Systems.SecureTokenService(logger, localizer, common, config, cache);
+    return new Services.SecureTokenService(logger, localizer, message, config, cache);
 });
-builder.Services.AddScoped<Systems.ATNCommon>();
 // ------------------- Application -------------------
 var app = builder.Build();
 

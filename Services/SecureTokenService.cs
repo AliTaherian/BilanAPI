@@ -6,8 +6,9 @@ using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Caching.Memory;
+using Resources;
 
-namespace Systems
+namespace Services
 {
     /// <summary>
     /// این کلاس مسئول رمزگشایی داده لاگین و صدور توکن جی‌دبلیوتی رمزنگاری‌شده است
@@ -17,25 +18,68 @@ namespace Systems
     /// </summary>
     public class SecureTokenService
     {
-        private readonly ATNCommon _common;
-        private readonly IMemoryCache _cache;
-        private readonly string _rsaPublicKeyBase64;
-        private readonly ILogger<SecureTokenService> _logger;
-        private readonly IStringLocalizer<Resources.SharedMessage> _localizer;
+        #region variable definition
+        /// <summary>
+        /// کلید 36 بایتی برای امضاء توکن جی‌دبلیوتی که فقط سرور باید از آن آگاه باشد و برای کلاینت ارسال نمی‌شود
+        /// </summary>
+        private readonly byte[] _jwtSigningKey;
+        /// <summary>
+        /// کلید 32 بایتی برای رمزنگاری توکن جی‌دبلیوتی که فقط سرور باید از آن آگاه باشد و برای کلاینت ارسال نمی‌شود
+        /// </summary>
+        private readonly byte[] _jwtEncryptionKey;
+        /// <summary>
+        /// کلید عمومی (آر‌اس‌ای) که از بیرون توسط کلاینت اعلام شده است
+        /// </summary>
+        private readonly byte[] _rsaPublicKeyBase64;
+        /// <summary>
+        /// مدت زمان انقضای توکن جی‌دبلیوتی
+        /// </summary>
+        private readonly TimeSpan _jwtExpiration;
 
-        public SecureTokenService(ILogger<SecureTokenService> logger, 
-                                  IStringLocalizer<Resources.SharedMessage> localizer, 
-                                  ATNCommon common, 
+        private readonly IMemoryCache _cache;
+        private readonly MessageProvider _messages;
+        private readonly ILogger<SecureTokenService> _logger;
+        private readonly IStringLocalizer<SharedMessage> _localizer;
+        #endregion
+
+        public SecureTokenService(ILogger<SecureTokenService> logger,
+                                  IStringLocalizer<SharedMessage> localizer,
+                                  MessageProvider message,
                                   IConfiguration config,
                                   IMemoryCache cache)
         {
             _cache = cache;
             _logger = logger;
-            _common = common;
+            _messages = message;
             _localizer = localizer;
-            _rsaPublicKeyBase64 = config["RsaPublicKey"] ?? throw new Exception("کلید عمومی RSA در appsettings.json یافت نشد");
-        }
+            //
+            var rsaKeyString = config["RsaPublicKey"];
+            if (string.IsNullOrWhiteSpace(rsaKeyString))
+                throw new Exception(_localizer["RsaPublicKeyNotFound"]);
+            try
+            {
+                _rsaPublicKeyBase64 = Convert.FromBase64String(rsaKeyString);
+            }
+            catch (FormatException)
+            {
+                throw new Exception(_localizer["RsaPublicKeyInvalidFormat"]);
+            }
+            //
+            _jwtSigningKey = Encoding.UTF8.GetBytes("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
+            if (_jwtSigningKey.Length < 32)
+                throw new Exception(_localizer["JwtSigningKeyLengthInvalid"]);
+            //
+            _jwtEncryptionKey = Encoding.UTF8.GetBytes("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
+            if (_jwtEncryptionKey.Length != 32)
+                throw new Exception(_localizer["JwtEncryptionKeyLengthInvalid"]);
+            //
+            var expirationStr = config["JwtSettings:Expiration"];
+            if (string.IsNullOrWhiteSpace(expirationStr))
+                throw new Exception(_localizer["JwtExpirationNotFound"]);
 
+            if (!TimeSpan.TryParse(expirationStr, out _jwtExpiration))
+                throw new Exception(_localizer["JwtExpirationInvalidFormat"]);
+        }
 
         /// <summary>
         /// این متد یک کلید (ای‌ایی‌اس) قوی و تصادفی تولید می‌کند و آن را با کلید عمومی (آر‌اس‌ای) که از سمت کاربر ارسال شده رمزنگاری می‌نماید
@@ -60,7 +104,7 @@ namespace Systems
 
                 // تبدیل کلید عمومی (آر‌اس‌ای) از بیس۶۴ به آرایه بایت و بارگذاری در (آر‌اس‌ای) ایجاد شده
                 using var rsa = RSA.Create();
-                rsa.ImportSubjectPublicKeyInfo(Convert.FromBase64String(_rsaPublicKeyBase64), out _);
+                rsa.ImportSubjectPublicKeyInfo(_rsaPublicKeyBase64, out _);
 
                 // رمزنگاری کلید (ای‌ایی‌اس) با استفاده از کلید عمومی (آر‌اس‌ای) ورودی به تابع
                 var encryptedKey = rsa.Encrypt(aesKey, RSAEncryptionPadding.OaepSHA256);
@@ -69,17 +113,15 @@ namespace Systems
                 var resultBase64 = Convert.ToBase64String(encryptedKey);
 
                 _logger.LogInformation(_localizer["AesKeyGenerationSucceeded"]);
-                return Models.ResultModel<string>.Success(_common.Successes.Success, resultBase64);
+                return Models.ResultModel<string>.Success(_messages.Successes.Success, resultBase64);
             }
             catch (Exception ex)
             {
                 string methodName = nameof(GenerateEncryptedAesKey);
                 _logger.LogError(ex, _localizer["UnexpectedErrorInMethod"], methodName, ex.Message);
-                return Models.ResultModel<string>.Failure(_common.Errors.UnknownError);
+                return Models.ResultModel<string>.Failure(_messages.Errors.UnknownError);
             }
         }
-
-
 
         /// <summary>
         /// اين متد ابتدا داده لاگين رمزنگاري‌شده با ای‌ایی‌اس را رمزگشايي مي‌کند. چون ممکن است اس‌اس‌ال نداشته باشیم، نام کاربری و پسورد را رمزنگاری شده گرفتیم
@@ -94,10 +136,10 @@ namespace Systems
             try
             {
 
-                var Keyresult = Helpers.CacheHelper.GetFromCache<byte[]>(_cache, Constants.CacheKeys.AesKey, _logger, _localizer,_common.Errors, _localizer["AesKeyRetrievedSuccessfully"]);
+                var Keyresult = Helpers.CacheHelper.GetFromCache<byte[]>(_cache, Constants.CacheKeys.AesKey, _logger, _localizer, _messages.Errors, _localizer["AesKeyRetrievedSuccessfully"]);
 
                 if (Keyresult.Data == null)
-                    return Models.ResultModel<string>.Failure(_common.Errors.ServiceUnavailable);
+                    return Models.ResultModel<string>.Failure(_messages.Errors.ServiceUnavailable);
 
 
                 _logger.LogInformation(_localizer["DecryptingLoginData"]);
@@ -111,7 +153,7 @@ namespace Systems
                 if (credential == null)
                 {
                     _logger.LogWarning(_localizer["LoginDataConversionFailed"]);
-                    return Models.ResultModel<string>.Failure(_common.Errors.AuthenticationFailed);
+                    return Models.ResultModel<string>.Failure(_messages.Errors.AuthenticationFailed);
                 }
 
                 _logger.LogInformation(_localizer["LoginChecking"], credential.Name);
@@ -120,7 +162,7 @@ namespace Systems
                 if (UserLogin(ref credential) == false)
                 {
                     _logger.LogWarning(_localizer["LoginFailed2"], credential.Name);
-                    return Models.ResultModel<string>.Failure(_common.Errors.AuthenticationFailed);
+                    return Models.ResultModel<string>.Failure(_messages.Errors.AuthenticationFailed);
                 }
 
                 // تعریف اطلاعات هویتی مربوط به کاربر برای در در توکن جی‌دبلیوتی
@@ -136,7 +178,7 @@ namespace Systems
                 };
 
                 // ساخت کلید امضای جی‌دبلیوتی جهت اعتبار سنجی توکن
-                var signingKey = new SymmetricSecurityKey(ATNCommon.jwtSigningKey);
+                var signingKey = new SymmetricSecurityKey(_jwtSigningKey);
 
                 // ایجاد توکن جی‌دبلیوتی با امضا و زمان انقضا
                 var tokenDescriptor = new SecurityTokenDescriptor
@@ -145,14 +187,14 @@ namespace Systems
                     Subject = new ClaimsIdentity(claims),
 
                     // تعیین زمان انقضای توکن جی‌دبلیوتی
-                    Expires = DateTime.UtcNow.Add(new TimeSpan(ATNCommon.ExpirationHours, ATNCommon.ExpirationMinutes, ATNCommon.ExpirationSeconds)),
+                    Expires = DateTime.UtcNow.Add(_jwtExpiration),
 
                     // امضاء توکن جی‌دبلیوتی 
                     SigningCredentials = new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256),
 
                     // رمزنگاری توکن جی‌دبلیوتی
                     EncryptingCredentials = new EncryptingCredentials(
-                        new SymmetricSecurityKey(ATNCommon.jwtEncryptionKey),
+                        new SymmetricSecurityKey(_jwtEncryptionKey),
                         SecurityAlgorithms.Aes128KW,                   // الگوریتم کلید (Key Wrapping)
                         SecurityAlgorithms.Aes128CbcHmacSha256)        // الگوریتم رمزنگاری و امضا
                 };
@@ -163,13 +205,13 @@ namespace Systems
                 var token = handler.CreateEncodedJwt(tokenDescriptor);
 
                 // بازگرداندن توکن رمزنگاری‌شده در قالب استاندارد
-                return Models.ResultModel<string>.Success(_common.Successes.LoginSuccess, token);
+                return Models.ResultModel<string>.Success(_messages.Successes.LoginSuccess, token);
             }
             catch (Exception ex)
             {
                 string methodName = nameof(DecryptLoginAndIssueJwt);
                 _logger.LogError(ex, _localizer["UnexpectedErrorInMethod"], methodName, ex.Message);
-                return Models.ResultModel<string>.Failure(_common.Errors.UnknownError);
+                return Models.ResultModel<string>.Failure(_messages.Errors.UnknownError);
             }
         }
 
@@ -189,31 +231,31 @@ namespace Systems
                     ValidateAudience = false,
                     ValidateLifetime = true,
                     ValidateIssuerSigningKey = true,
-                    IssuerSigningKey = new SymmetricSecurityKey(ATNCommon.jwtSigningKey),  // بررسی امضا
-                    TokenDecryptionKey = new SymmetricSecurityKey(ATNCommon.jwtEncryptionKey) // رمزگشایی JWE
+                    IssuerSigningKey = new SymmetricSecurityKey(_jwtSigningKey),  // بررسی امضا
+                    TokenDecryptionKey = new SymmetricSecurityKey(_jwtEncryptionKey) // رمزگشایی JWE
                 };
 
                 // بررسی صحت امضا و زمان انقضای توکن
                 var handler = new JwtSecurityTokenHandler();
                 var principal = handler.ValidateToken(encryptedJwt, validationParams, out _);
 
-                return Models.ResultModel<ClaimsPrincipal>.Success(_common.Successes.Success, principal);
+                return Models.ResultModel<ClaimsPrincipal>.Success(_messages.Successes.Success, principal);
             }
             catch (SecurityTokenExpiredException ex)
             {
                 _logger.LogWarning(ex, _localizer["TokenExpired"], ex.Message);
-                return Models.ResultModel<ClaimsPrincipal>.Failure(_common.Errors.InvalidToken);
+                return Models.ResultModel<ClaimsPrincipal>.Failure(_messages.Errors.InvalidToken);
             }
             catch (SecurityTokenException ex)
             {
                 _logger.LogWarning(ex, _localizer["TokenInvalid"], ex.Message);
-                return Models.ResultModel<ClaimsPrincipal>.Failure(_common.Errors.InvalidToken);
+                return Models.ResultModel<ClaimsPrincipal>.Failure(_messages.Errors.InvalidToken);
             }
             catch (Exception ex)
             {
                 string methodName = nameof(DecryptAndValidateToken);
                 _logger.LogError(ex, _localizer["UnexpectedErrorInMethod"], methodName, ex.Message);
-                return Models.ResultModel<ClaimsPrincipal>.Failure(_common.Errors.UnknownError);
+                return Models.ResultModel<ClaimsPrincipal>.Failure(_messages.Errors.UnknownError);
             }
         }
 

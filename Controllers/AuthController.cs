@@ -1,6 +1,8 @@
 ﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
+using Resources;
+using Services;
 
 namespace Controllers
 {
@@ -12,10 +14,10 @@ namespace Controllers
     public class AuthController : ControllerBase
     {
         #region  variable Definition
-        private readonly Systems.SecureTokenService _service;
+        private readonly MessageProvider _messages;
+        private readonly SecureTokenService _service;
         private readonly ILogger<AuthController> _logger;
-        private readonly Systems.ATNCommon _common;
-        private readonly IStringLocalizer<Resources.SharedMessage> _localizer;
+        private readonly IStringLocalizer<SharedMessage> _localizer;
         #endregion
 
         #region  Constructors
@@ -23,12 +25,12 @@ namespace Controllers
         /// سازنده کنترلر
         /// </summary>
         /// <param name="service">سرویس مدیریت توکن‌های امن</param>
-        public AuthController(Systems.SecureTokenService service, ILogger<AuthController> logger, IStringLocalizer<Resources.SharedMessage> localizer, Systems.ATNCommon common)
+        public AuthController(SecureTokenService service, ILogger<AuthController> logger, IStringLocalizer<SharedMessage> localizer, MessageProvider message)
         {
             _service = service;
             _logger = logger;
             _localizer = localizer;
-            _common = common;
+            _messages = message;
         }
         #endregion
 
@@ -44,7 +46,7 @@ namespace Controllers
 
             var result = _service.GenerateEncryptedAesKey();
 
-            if (result.Code != _common.Successes.Success.Code)
+            if (result.Code != _messages.Successes.Success.Code)
             {
                 _logger.LogWarning(_localizer["AesKeyGenerationFailed"], result.Message);
                 return BadRequest(result);
@@ -65,16 +67,16 @@ namespace Controllers
             _logger.LogInformation(_localizer["LoginRequestReceived"]); 
             var tokenResult = _service.DecryptLoginAndIssueJwt(encryptedLogin);
 
-            if (tokenResult.Code != _common.Successes.LoginSuccess.Code)
+            if (tokenResult.Code != _messages.Successes.LoginSuccess.Code)
             {
                 _logger.LogWarning(_localizer["LoginFailed"], tokenResult.Message);
-                var failureResult = Models.ResultModel<string>.Failure(_common.Errors.AuthenticationFailed);
+                var failureResult = Models.ResultModel<string>.Failure(_messages.Errors.AuthenticationFailed);
                 return Unauthorized(failureResult);
             }
 
             _logger.LogInformation(_localizer["LoginSucceeded"]); 
 
-            var successResult = Models.ResultModel<string>.Success(_common.Successes.Success, tokenResult.Data!);
+            var successResult = Models.ResultModel<string>.Success(_messages.Successes.Success, tokenResult.Data!);
             return Ok(successResult);
         }
 
@@ -90,14 +92,14 @@ namespace Controllers
 
             var validationResult = _service.DecryptAndValidateToken(encryptedJwt);
 
-            if (validationResult.Code != _common.Successes.Success.Code)
+            if (validationResult.Code != _messages.Successes.Success.Code)
             {
                 _logger.LogWarning(_localizer["TokenInvalidOrExpired"], validationResult.Message); 
 
-                if (validationResult.Code == _common.Errors.InvalidToken.Code)
-                    return Unauthorized(Models.ResultModel<string>.Failure(_common.Errors.InvalidToken));
+                if (validationResult.Code == _messages.Errors.InvalidToken.Code)
+                    return Unauthorized(Models.ResultModel<string>.Failure(_messages.Errors.InvalidToken));
 
-                return BadRequest(Models.ResultModel<string>.Failure(_common.Errors.UnknownError));
+                return BadRequest(Models.ResultModel<string>.Failure(_messages.Errors.UnknownError));
             }
 
             var principal = validationResult.Data!;
@@ -110,7 +112,7 @@ namespace Controllers
 
             _logger.LogInformation(_localizer["TokenValid"], userInfo.Name);
 
-            return Ok(Models.ResultModel<object>.Success(_common.Successes.Success, userInfo));
+            return Ok(Models.ResultModel<object>.Success(_messages.Successes.Success, userInfo));
         }
         #endregion
     }

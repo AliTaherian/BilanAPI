@@ -174,6 +174,12 @@
   <data name="JwtEncryptionKeyLengthInvalid" xml:space="preserve">
     <value>کلید رمزنگاری (جی‌دبلیو‌تی) باید دقیقا ۳۲ بایت باشد</value>
   </data>
+  <data name="JwtExpirationInvalidFormat" xml:space="preserve">
+    <value>فرمت زمان انقضای (جی‌دبلیو‌تی) نامعتبر است</value>
+  </data>
+  <data name="JwtExpirationNotFound" xml:space="preserve">
+    <value>زمان انقضای (جی‌دبلیو‌تی) یافت نشد</value>
+  </data>
   <data name="JwtSigningKeyLengthInvalid" xml:space="preserve">
     <value>کلید امضاء (جی‌دبلیو‌تی) باید حداقل ۳۲ بایت باشد</value>
   </data>

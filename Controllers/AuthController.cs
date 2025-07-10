@@ -17,7 +17,7 @@ namespace Controllers
         private readonly MessageProvider _messages;
         private readonly SecureTokenService _service;
         private readonly ILogger<AuthController> _logger;
-        private readonly IStringLocalizer<SharedMessage> _localizer;
+        private readonly IStringLocalizer _localizer;
         #endregion
 
         #region  Constructors
@@ -25,11 +25,11 @@ namespace Controllers
         /// سازنده کنترلر
         /// </summary>
         /// <param name="service">سرویس مدیریت توکن‌های امن</param>
-        public AuthController(SecureTokenService service, ILogger<AuthController> logger, IStringLocalizer<SharedMessage> localizer, MessageProvider message)
+        public AuthController(SecureTokenService service, ILogger<AuthController> logger, MessageProvider message, IStringLocalizerFactory factory)
         {
             _service = service;
             _logger = logger;
-            _localizer = localizer;
+            _localizer = factory.Create("SharedMessage", "BilanAPI");
             _messages = message;
         }
         #endregion
@@ -64,7 +64,7 @@ namespace Controllers
         [HttpPost("login")]
         public IActionResult Login([FromBody] string encryptedLogin)
         {
-            _logger.LogInformation(_localizer["LoginRequestReceived"]); 
+            _logger.LogInformation(_localizer["LoginRequestReceived"]);
             var tokenResult = _service.DecryptLoginAndIssueJwt(encryptedLogin);
 
             if (tokenResult.Code != _messages.Successes.LoginSuccess.Code)
@@ -74,7 +74,7 @@ namespace Controllers
                 return Unauthorized(failureResult);
             }
 
-            _logger.LogInformation(_localizer["LoginSucceeded"]); 
+            _logger.LogInformation(_localizer["LoginSucceeded"]);
 
             var successResult = Models.ResultModel<string>.Success(_messages.Successes.Success, tokenResult.Data!);
             return Ok(successResult);
@@ -88,13 +88,13 @@ namespace Controllers
         [HttpPost("verify")]
         public IActionResult Verify([FromBody] string encryptedJwt)
         {
-            _logger.LogInformation(_localizer["TokenValidationRequest"]); 
+            _logger.LogInformation(_localizer["TokenValidationRequest"]);
 
             var validationResult = _service.DecryptAndValidateToken(encryptedJwt);
 
             if (validationResult.Code != _messages.Successes.Success.Code)
             {
-                _logger.LogWarning(_localizer["TokenInvalidOrExpired"], validationResult.Message); 
+                _logger.LogWarning(_localizer["TokenInvalidOrExpired"], validationResult.Message);
 
                 if (validationResult.Code == _messages.Errors.InvalidToken.Code)
                     return Unauthorized(Models.ResultModel<string>.Failure(_messages.Errors.InvalidToken));

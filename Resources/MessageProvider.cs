@@ -123,10 +123,13 @@ namespace Resources
         public Errors Errors { get; }
         public Successes Successes { get; }
 
-        public MessageProvider(IStringLocalizer<SharedMessage> localizer)
+        private readonly IStringLocalizer _localizer;
+
+        public MessageProvider(IStringLocalizerFactory factory)
         {
-            Errors = new Errors(localizer);
-            Successes = new Successes(localizer);
+            _localizer = factory.Create("SharedMessage", "BilanAPI");
+            Errors = new Errors(_localizer);
+            Successes = new Successes(_localizer);
         }
     }
 }

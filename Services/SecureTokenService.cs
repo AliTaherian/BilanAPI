@@ -39,11 +39,11 @@ namespace Services
         private readonly IMemoryCache _cache;
         private readonly MessageProvider _messages;
         private readonly ILogger<SecureTokenService> _logger;
-        private readonly IStringLocalizer<SharedMessage> _localizer;
+        private readonly IStringLocalizer _localizer;
         #endregion
 
         public SecureTokenService(ILogger<SecureTokenService> logger,
-                                  IStringLocalizer<SharedMessage> localizer,
+                                  IStringLocalizerFactory factory,
                                   MessageProvider message,
                                   IConfiguration config,
                                   IMemoryCache cache)
@@ -51,7 +51,7 @@ namespace Services
             _cache = cache;
             _logger = logger;
             _messages = message;
-            _localizer = localizer;
+            _localizer = factory.Create("SharedMessage", "BilanAPI");
             //
             var rsaKeyString = config["RsaPublicKey"];
             if (string.IsNullOrWhiteSpace(rsaKeyString))

@@ -1,12 +1,14 @@
 ﻿using Serilog;
+using Microsoft.Extensions.Localization;
+using Microsoft.AspNetCore.Localization;
+using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // ------------------- Logger -------------------
-// اضافه کردن لاگر قبل از ساخت اپلیکیشن
 Log.Logger = new LoggerConfiguration()
     .MinimumLevel.Information()
-    //.WriteTo.Console() // همچنان نمایش در کنسول
+    //.WriteTo.Console() // می‌تونید این خط رو فعال کنید تا لاگ‌ها در کنسول هم نمایش داده بشن
     .WriteTo.MSSqlServer(
         connectionString: builder.Configuration.GetConnectionString("DefaultConnection"),
         sinkOptions: new Serilog.Sinks.MSSqlServer.MSSqlServerSinkOptions
@@ -20,46 +22,62 @@ builder.Host.UseSerilog();  // جایگزینی لاگر پیش ‌فرض
 // ------------------- Localization -------------------
 builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 
-builder.Services.Configure<RequestLocalizationOptions>(options =>
+var supportedCultures = new[] { "en", "fa" };
+var localizationOptions = new RequestLocalizationOptions
 {
-    var supportedCultures = new[] { "fa", "en" };
-    options.SetDefaultCulture("fa"); // زبان پیش‌فرض
-    options.AddSupportedCultures(supportedCultures);
-    options.AddSupportedUICultures(supportedCultures);
-});
+    // زبان پیش‌فرض برنامه
+    DefaultRequestCulture = new RequestCulture("fa"),
+    // زبان‌های پشتیبانی شده برای UI و محتوا
+    SupportedCultures = supportedCultures.Select(c => new CultureInfo(c)).ToList(),
+    SupportedUICultures = supportedCultures.Select(c => new CultureInfo(c)).ToList(),
+    // ارائه‌دهندگان تشخیص زبان. ترتیب در اینجا اهمیت دارد!
+    RequestCultureProviders = new List<IRequestCultureProvider>
+    {
+        // 1. اول از همه، سعی می‌کند زبان را از Query String (مثلاً ?culture=en) بخواند.
+        new QueryStringRequestCultureProvider(),
+        // 2. سپس سعی می‌کند زبان را از کوکی بخواند. این برای حفظ انتخاب زبان کاربر مفید است.
+        new CookieRequestCultureProvider(),
+        // 3. در نهایت، اگر در Query String یا کوکی پیدا نکرد، از هدر Accept-Language استفاده می‌کند.
+        new AcceptLanguageHeaderRequestCultureProvider()
+    }
+};
+
 // ------------------- Services -------------------
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddMemoryCache();
+builder.Services.AddLogging();
 
+// افزودن سرویس MessageProvider به عنوان Scoped
 builder.Services.AddScoped<Resources.MessageProvider>();
+
+// تنظیم سرویس SecureTokenService
 builder.Services.AddScoped<Services.SecureTokenService>(sp =>
 {
     var logger = sp.GetRequiredService<ILogger<Services.SecureTokenService>>();
-    var localizer = sp.GetRequiredService<Microsoft.Extensions.Localization.IStringLocalizer<Resources.SharedMessage>>();
+    var factory = sp.GetRequiredService<IStringLocalizerFactory>();
     var message = sp.GetRequiredService<Resources.MessageProvider>();
     var config = sp.GetRequiredService<IConfiguration>();
     var cache = sp.GetRequiredService<Microsoft.Extensions.Caching.Memory.IMemoryCache>();
-    return new Services.SecureTokenService(logger, localizer, message, config, cache);
+    return new Services.SecureTokenService(logger, factory, message, config, cache);
 });
+
 // ------------------- Application -------------------
 var app = builder.Build();
 
+// فعال‌سازی Localization Middleware
+// این خط باید قبل از هر Middleware دیگری که نیاز به اطلاعات زبان دارد، باشد.
+app.UseRequestLocalization(localizationOptions);
+
 // ------------------- Middleware -------------------
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
-app.UseRequestLocalization(); // باید قبل از کنترلرها باشه
-
 app.UseHttpsRedirection();
-
 app.UseAuthorization();
-
 app.MapControllers();
-
 app.Run();

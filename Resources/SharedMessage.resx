@@ -118,163 +118,123 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AesKeyGenerationFailed" xml:space="preserve">
-    <value>تولید کلید AES ناموفق بود</value>
-    <comment>تولید کلید AES ناموفق بود</comment>
+    <value />
   </data>
   <data name="AesKeyGenerationRequested" xml:space="preserve">
-    <value>تولید کلید AES درخواست شد</value>
-    <comment>تولید کلید AES درخواست شد</comment>
+    <value />
   </data>
   <data name="AesKeyGenerationRequestReceived" xml:space="preserve">
-    <value>درخواست تولید کلید AES دریافت شد</value>
-    <comment>درخواست تولید کلید AES دریافت شد</comment>
+    <value />
   </data>
   <data name="AesKeyGenerationSucceeded" xml:space="preserve">
-    <value>کلید AES با موفقیت تولید شد</value>
-    <comment>کلید AES با موفقیت تولید شد</comment>
+    <value />
   </data>
   <data name="AesKeyLoaded" xml:space="preserve">
-    <value>کلید AES با موفقیت بارگذاری شد</value>
-    <comment>کلید AES با موفقیت بارگذاری شد</comment>
+    <value />
   </data>
   <data name="AuthenticationFailed" xml:space="preserve">
-    <value>نام کاربری یا رمز عبور نادرست است</value>
-    <comment>نام کاربری یا رمز عبور نادرست است</comment>
+    <value />
   </data>
   <data name="AuthorizationFailed" xml:space="preserve">
-    <value>شما مجوز دسترسی به این بخش را ندارید</value>
-    <comment>شما مجوز دسترسی به این بخش را ندارید</comment>
+    <value />
   </data>
   <data name="Created" xml:space="preserve">
-    <value>رکورد با موفقیت ایجاد شد</value>
-    <comment>رکورد با موفقیت ایجاد شد</comment>
+    <value />
   </data>
   <data name="DatabaseError" xml:space="preserve">
-    <value>خطا در ارتباط با پایگاه داده</value>
-    <comment>خطا در ارتباط با پایگاه داده</comment>
+    <value />
   </data>
   <data name="DataNotFound" xml:space="preserve">
-    <value>داده‌ای یافت نشد</value>
-    <comment>داده‌ای یافت نشد</comment>
+    <value />
   </data>
   <data name="DecryptingLoginData" xml:space="preserve">
-    <value>شروع رمزگشايي براي داده لاگين</value>
-    <comment>شروع رمزگشايي براي داده لاگين</comment>
+    <value />
   </data>
   <data name="Deleted" xml:space="preserve">
-    <value>رکورد با موفقیت حذف شد</value>
-    <comment>رکورد با موفقیت حذف شد</comment>
+    <value />
   </data>
   <data name="DuplicateData" xml:space="preserve">
-    <value>داده تکراری است</value>
-    <comment>داده تکراری است</comment>
+    <value />
   </data>
   <data name="GeneratedAesKeyHasBeenSent" xml:space="preserve">
-    <value>کلید AES تولید شده ارسال شد</value>
-    <comment>کلید AES تولید شده ارسال شد</comment>
+    <value />
   </data>
   <data name="InvalidInput" xml:space="preserve">
-    <value>مقدار ورودی صحیح نیست</value>
-    <comment>مقدار ورودی صحیح نیست</comment>
+    <value />
   </data>
   <data name="InvalidToken" xml:space="preserve">
-    <value>توکن نامعتبر یا منقضی شده است</value>
-    <comment>توکن نامعتبر یا منقضی شده است</comment>
+    <value />
   </data>
   <data name="JwtEncryptionKeyLengthInvalid" xml:space="preserve">
-    <value>کلید رمزنگاری (جی‌دبلیو‌تی) باید دقیقا ۳۲ بایت باشد</value>
-    <comment>کلید رمزنگاری (جی‌دبلیو‌تی) باید دقیقا ۳۲ بایت باشد</comment>
+    <value />
   </data>
   <data name="JwtSigningKeyLengthInvalid" xml:space="preserve">
-    <value>کلید امضاء (جی‌دبلیو‌تی) باید حداقل ۳۲ بایت باشد</value>
-    <comment>کلید امضاء (جی‌دبلیو‌تی) باید حداقل ۳۲ بایت باشد</comment>
+    <value />
   </data>
   <data name="KeyNotFoundOrExpired" xml:space="preserve">
-    <value>کلید مورد نظر یافت نشد یا منقضی شده است</value>
-    <comment>کلید مورد نظر یافت نشد یا منقضی شده است</comment>
+    <value />
   </data>
   <data name="LoginChecking" xml:space="preserve">
-    <value>در حال بررسي اطلاعات لاگين براي کاربر: {Username}</value>
-    <comment>در حال بررسي اطلاعات لاگين براي کاربر با ذکر نام کاربر</comment>
+    <value />
   </data>
   <data name="LoginDataConversionFailed" xml:space="preserve">
-    <value>داده رمزگشايي‌شده قابل تبديل به مشخصات کاربر نبود</value>
-    <comment>داده رمزگشايي‌شده قابل تبديل به مشخصات کاربر نبود</comment>
+    <value />
   </data>
   <data name="LoginFailed" xml:space="preserve">
-    <value>ورود ناموفق: {Message}</value>
-    <comment>ورود ناموفق به همراه ذکر دلیل عدم موفقیت</comment>
+    <value />
   </data>
   <data name="LoginFailed2" xml:space="preserve">
-    <value>ورود ناموفق برای کاربر: {Username}</value>
-    <comment>ورود ناموفق با ذکر نام کاربر</comment>
+    <value />
   </data>
   <data name="LoginRequestReceived" xml:space="preserve">
-    <value>دريافت درخواست لاگين</value>
-    <comment>دريافت درخواست لاگين</comment>
+    <value />
   </data>
   <data name="LoginSucceeded" xml:space="preserve">
-    <value>ورود موفق براي کاربر</value>
-    <comment>ورود موفق براي کاربر</comment>
+    <value />
   </data>
   <data name="LoginSuccess" xml:space="preserve">
-    <value>ورود با موفقیت انجام شد</value>
-    <comment>ورود با موفقیت انجام شد</comment>
+    <value />
   </data>
   <data name="RateLimitExceeded" xml:space="preserve">
-    <value>تعداد درخواست بیش از حد مجاز است</value>
-    <comment>تعداد درخواست بیش از حد مجاز است</comment>
+    <value />
   </data>
   <data name="RsaPublicKeyInvalidFormat" xml:space="preserve">
-    <value>کلید عمومی (آر‌اس‌ای) دارای فرمت بیس64 معتبر نیست</value>
-    <comment>کلید عمومی (آر‌اس‌ای) دارای فرمت بیس64 معتبر نیست</comment>
+    <value />
   </data>
   <data name="RsaPublicKeyNotFound" xml:space="preserve">
-    <value>کلید عمومی (آر‌اس‌ای) در تنظیمات برنامه یافت نشد</value>
-    <comment>کلید عمومی (آر‌اس‌ای) در تنظیمات برنامه یافت نشد</comment>
+    <value />
   </data>
   <data name="ServiceUnavailable" xml:space="preserve">
-    <value>سرویس موقتاً در دسترس نیست</value>
-    <comment>سرویس موقتاً در دسترس نیست</comment>
+    <value />
   </data>
   <data name="Success" xml:space="preserve">
-    <value>عملیات با موفقیت انجام شد</value>
-    <comment>عملیات با موفقیت انجام شد</comment>
+    <value />
   </data>
   <data name="TokenExpired" xml:space="preserve">
-    <value>توکن منقضي شده است: {Message}</value>
-    <comment>توکن منقضي شده است</comment>
+    <value />
   </data>
   <data name="TokenInvalid" xml:space="preserve">
-    <value>توکن نامعتبر است: {Message}</value>
-    <comment>توکن نامعتبر است</comment>
+    <value />
   </data>
   <data name="TokenInvalidOrExpired" xml:space="preserve">
-    <value>توکن نامعتبر يا منقضي: {Message}</value>
-    <comment>توکن نامعتبر يا منقضي با ذکر مشکل</comment>
+    <value />
   </data>
   <data name="TokenValid" xml:space="preserve">
-    <value>توکن معتبر براي کاربر: {Username}</value>
-    <comment>توکن معتبر براي کاربر با ذکر نام کاربر</comment>
+    <value />
   </data>
   <data name="TokenValidationRequest" xml:space="preserve">
-    <value>دريافت درخواست اعتبارسنجي توکن</value>
-    <comment>دريافت درخواست اعتبارسنجي توکن</comment>
+    <value />
   </data>
   <data name="UnexpectedErrorInMethod" xml:space="preserve">
-    <value>خطای غیرمنتظره در متد {0}: {1}</value>
-    <comment>خطای غیرمنتظره با ذکر نام متد</comment>
+    <value />
   </data>
   <data name="UnknownError" xml:space="preserve">
-    <value>خطای ناشناخته رخ داده است </value>
-    <comment>خطای ناشناخته رخ داده است </comment>
+    <value />
   </data>
   <data name="Updated" xml:space="preserve">
-    <value>رکورد با موفقیت به‌روزرسانی شد</value>
-    <comment>رکورد با موفقیت به‌روزرسانی شد</comment>
+    <value />
   </data>
   <data name="ValidationError" xml:space="preserve">
-    <value>ورودی نامعتبر است</value>
-    <comment>ورودی نامعتبر است</comment>
+    <value />
   </data>
 </root>

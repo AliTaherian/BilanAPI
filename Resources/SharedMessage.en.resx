@@ -118,19 +118,19 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AesKeyGenerationFailed" xml:space="preserve">
-    <value />
+    <value>AES key generation failed</value>
   </data>
   <data name="AesKeyGenerationRequested" xml:space="preserve">
-    <value />
+    <value>AES key generation requested</value>
   </data>
   <data name="AesKeyGenerationRequestReceived" xml:space="preserve">
-    <value />
+    <value>AES key generation request received</value>
   </data>
   <data name="AesKeyGenerationSucceeded" xml:space="preserve">
-    <value />
+    <value>AES key generated successfully</value>
   </data>
   <data name="AesKeyLoaded" xml:space="preserve">
-    <value />
+    <value>AES key loaded successfully</value>
   </data>
   <data name="AuthenticationFailed" xml:space="preserve">
     <value>Username or password is incorrect</value>
@@ -157,7 +157,7 @@
     <value>Duplicate data</value>
   </data>
   <data name="GeneratedAesKeyHasBeenSent" xml:space="preserve">
-    <value />
+    <value>Generated AES key sent</value>
   </data>
   <data name="InvalidInput" xml:space="preserve">
     <value>Invalid input value</value>
@@ -172,7 +172,7 @@
     <value>jwtSigningKey must be at least 32 bytes long</value>
   </data>
   <data name="KeyNotFoundOrExpired" xml:space="preserve">
-    <value />
+    <value>The requested key was not found or has expired</value>
   </data>
   <data name="LoginChecking" xml:space="preserve">
     <value>Checking login credentials for user: {Username}</value>
@@ -226,7 +226,7 @@
     <value>Token validation request received</value>
   </data>
   <data name="UnexpectedErrorInMethod" xml:space="preserve">
-    <value>Unexpected error in method {0}: {1}</value>
+    <value>Unexpected error in method {MethodName}: {Message}</value>
   </data>
   <data name="UnknownError" xml:space="preserve">
     <value>An unknown error has occurred</value>

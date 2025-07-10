@@ -93,14 +93,29 @@ namespace Services
             {
                 _logger.LogInformation(_localizer["AesKeyGenerationRequested"]);
 
-                // تولید کلید ۳۲ بایتی (ای‌ایی‌اس) ۲۵۶ بیت
-                using var aes = Aes.Create();
-                aes.KeySize = 256;
-                aes.GenerateKey();
-                var aesKey = aes.Key;
+                byte[] aesKey;
 
-                // ذخیره در کش سرور که تا زمان ریستارت سرور برای همه کاربران قابل استفاده خواهد بود
-                _cache.Set(Constants.CacheKeys.AesKey, aesKey);
+                var Keyresult = Helpers.CacheHelper.GetFromCache<byte[]>(_cache, Constants.CacheKeys.AesKey, _logger, _localizer, _messages.Errors, _localizer["AesKeyRetrievedSuccessfully"]);
+
+                // اگر کلید قبلاً در کش موجود است، استفاده کن
+                if (Keyresult.Data != null)
+                {
+                    aesKey = Keyresult.Data;
+                    _logger.LogInformation(_localizer["AesKeyAlreadyExists"]);
+                }
+                else
+                {
+                    // تولید کلید ۳۲ بایتی (ای‌ایی‌اس) ۲۵۶ بیت
+                    using var aes = Aes.Create();
+                    aes.KeySize = 256;
+                    aes.GenerateKey();
+                    aesKey = aes.Key;
+
+                    // ذخیره در کش سرور که تا زمان ریستارت سرور برای همه کاربران قابل استفاده خواهد بود
+                    _cache.Set(Constants.CacheKeys.AesKey, aesKey);
+
+                    _logger.LogInformation(_localizer["NewAesKeyGenerated"]);
+                }
 
                 // تبدیل کلید عمومی (آر‌اس‌ای) از بیس۶۴ به آرایه بایت و بارگذاری در (آر‌اس‌ای) ایجاد شده
                 using var rsa = RSA.Create();

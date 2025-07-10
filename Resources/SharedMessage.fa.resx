@@ -117,6 +117,9 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="AesKeyAlreadyExists" xml:space="preserve">
+    <value>کلید (ای‌ایی‌اس) قبلاً تولید شده است</value>
+  </data>
   <data name="AesKeyGenerationFailed" xml:space="preserve">
     <value>تولید کلید (ای‌ایی‌اس) ناموفق بود</value>
   </data>
@@ -131,6 +134,9 @@
   </data>
   <data name="AesKeyLoaded" xml:space="preserve">
     <value>کلید (ای‌ایی‌اس) با موفقیت بارگذاری شد</value>
+  </data>
+  <data name="AesKeyRetrievedSuccessfully" xml:space="preserve">
+    <value>کلید (ای‌ایی‌اس) با موفقیت بازیابی شد</value>
   </data>
   <data name="AuthenticationFailed" xml:space="preserve">
     <value>نام کاربری یا رمز عبور نادرست است</value>
@@ -194,6 +200,9 @@
   </data>
   <data name="LoginSuccess" xml:space="preserve">
     <value>ورود با موفقیت انجام شد</value>
+  </data>
+  <data name="NewAesKeyGenerated" xml:space="preserve">
+    <value>کلید (ای‌ایی‌اس) جدید تولید شد</value>
   </data>
   <data name="RateLimitExceeded" xml:space="preserve">
     <value>تعداد درخواست بیش از حد مجاز است</value>

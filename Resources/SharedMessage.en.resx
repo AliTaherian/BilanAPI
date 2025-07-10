@@ -117,6 +117,9 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="AesKeyAlreadyExists" xml:space="preserve">
+    <value>AES key already exists</value>
+  </data>
   <data name="AesKeyGenerationFailed" xml:space="preserve">
     <value>AES key generation failed</value>
   </data>
@@ -131,6 +134,9 @@
   </data>
   <data name="AesKeyLoaded" xml:space="preserve">
     <value>AES key loaded successfully</value>
+  </data>
+  <data name="AesKeyRetrievedSuccessfully" xml:space="preserve">
+    <value>AES key retrieved successfully</value>
   </data>
   <data name="AuthenticationFailed" xml:space="preserve">
     <value>Username or password is incorrect</value>
@@ -194,6 +200,9 @@
   </data>
   <data name="LoginSuccess" xml:space="preserve">
     <value>Login successful</value>
+  </data>
+  <data name="NewAesKeyGenerated" xml:space="preserve">
+    <value>New AES key generated</value>
   </data>
   <data name="RateLimitExceeded" xml:space="preserve">
     <value>Too many requests</value>

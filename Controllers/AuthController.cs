@@ -70,6 +70,10 @@ namespace Controllers
             if (tokenResult.Code != _messages.Successes.LoginSuccess.Code)
             {
                 _logger.LogWarning(_localizer["LoginFailed"], tokenResult.Message);
+
+                // دو ثانیه تأخیر برای کاهش سرعت حمله احتمالی هکرها
+                Thread.Sleep(2000);
+
                 var failureResult = Models.ResultModel<string>.Failure(_messages.Errors.AuthenticationFailed);
                 return Unauthorized(failureResult);
             }

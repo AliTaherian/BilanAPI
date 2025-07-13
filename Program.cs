@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Localization;
 using Microsoft.AspNetCore.Localization;
 using System.Globalization;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -42,6 +43,44 @@ var localizationOptions = new RequestLocalizationOptions
     }
 };
 
+// ------------------- RateLimiting -------------------
+// خواندن تنظیمات RateLimitConfigs از IConfiguration به صورت داینامیک 
+var rateLimitConfigsSection = builder.Configuration.GetSection("RateLimitConfigs");
+var generalSection = builder.Configuration.GetSection("General");
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
+    {
+        var endpoint = $"{httpContext.Request.Method}:{httpContext.Request.Path.Value?.ToLower()}";
+
+        // پیدا کردن تنظیمات مرتبط با این endpoint از تنظیمات داینامیک
+        var matchedConfig = rateLimitConfigsSection.GetChildren()
+            .FirstOrDefault(section => string.Equals(section.GetValue<string>("Endpoint")?.ToLower(), endpoint, StringComparison.OrdinalIgnoreCase));
+
+        // اگر تنظیمات خاص پیدا نشد، از جنرال استفاده کن
+        var configSection = matchedConfig ?? generalSection;
+
+        var permitLimit = configSection.GetValue<int>("PermitLimit");
+        var windowStr = configSection.GetValue<string>("Window") ?? "00:01:00";
+        var queueLimit = configSection.GetValue<int>("QueueLimit");
+        var queueOrderStr = configSection.GetValue<string>("QueueProcessingOrder") ?? "OldestFirst";
+
+        var queueOrder = queueOrderStr == "NewestFirst"
+            ? QueueProcessingOrder.NewestFirst
+            : QueueProcessingOrder.OldestFirst;
+
+        return RateLimitPartition.GetFixedWindowLimiter(endpoint, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = permitLimit,
+            Window = TimeSpan.Parse(windowStr),
+            QueueProcessingOrder = queueOrder,
+            QueueLimit = queueLimit
+        });
+    });
+
+    options.RejectionStatusCode = 429; // کد وضعیت HTTP برای رد درخواست بیش از حد
+});
 // ------------------- Services -------------------
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -71,6 +110,8 @@ var app = builder.Build();
 app.UseRequestLocalization(localizationOptions);
 
 // ------------------- Middleware -------------------
+app.UseRateLimiter(); 
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

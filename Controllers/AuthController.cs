@@ -62,7 +62,7 @@ namespace Controllers
         /// <param name="encryptedLogin">رشته رمزنگاری‌شده جیسون شامل نمونه ای از کلاس کاربر می‌باشد</param>
         /// <returns>در صورت موفقيت توکن رمزنگاری‌شده، در غير اين صورت پاسخ خطا با کد و پيام مناسب</returns>
         [HttpPost("login")]
-        public IActionResult Login([FromBody] string encryptedLogin)
+        public async Task<IActionResult> Login([FromBody] string encryptedLogin)
         {
             _logger.LogInformation(_localizer["LoginRequestReceived"]);
             var tokenResult = _service.DecryptLoginAndIssueJwt(encryptedLogin);
@@ -72,7 +72,7 @@ namespace Controllers
                 _logger.LogWarning(_localizer["LoginFailed"], tokenResult.Message);
 
                 // دو ثانیه تأخیر برای کاهش سرعت حمله احتمالی هکرها
-                Thread.Sleep(2000);
+                await Task.Delay(2000);
 
                 var failureResult = Models.ResultModel<string>.Failure(_messages.Errors.AuthenticationFailed);
                 return Unauthorized(failureResult);

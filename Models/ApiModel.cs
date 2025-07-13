@@ -87,13 +87,13 @@ namespace Models
         /// <summary>
         /// سازنده کمکی برای موفقیت
         /// </summary>
-        internal static ResultModel<T> Success(ResultCode success, T data)
+        public static ResultModel<T> Success(ResultCode success, T data)
             => new() { Code = success.Code, Message = success.Message, Data = data };
 
         /// <summary>
         /// سازنده کمکی برای خطا
         /// </summary>
-        internal static ResultModel<T> Failure(ResultCode error)
+        public static ResultModel<T> Failure(ResultCode error)
             => new() { Code = error.Code, Message = error.Message, Data = default };
         #endregion
     }

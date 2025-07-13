@@ -29,8 +29,9 @@ namespace Controllers
         {
             _service = service;
             _logger = logger;
-            _localizer = factory.Create("SharedMessage", "BilanAPI");
             _messages = message;
+            var assemblyName = System.Reflection.Assembly.GetExecutingAssembly().GetName().Name!;
+            _localizer = factory.Create("SharedMessage", assemblyName);
         }
         #endregion
 

@@ -51,7 +51,8 @@ namespace Services
             _cache = cache;
             _logger = logger;
             _messages = message;
-            _localizer = factory.Create("SharedMessage", "BilanAPI");
+            var assemblyName = System.Reflection.Assembly.GetExecutingAssembly().GetName().Name!;
+            _localizer = factory.Create("SharedMessage", assemblyName);
             //
             var rsaKeyString = config["RsaPublicKey"];
             if (string.IsNullOrWhiteSpace(rsaKeyString))
@@ -210,8 +211,8 @@ namespace Services
                     // رمزنگاری توکن جی‌دبلیوتی
                     EncryptingCredentials = new EncryptingCredentials(
                         new SymmetricSecurityKey(_jwtEncryptionKey),
-                        SecurityAlgorithms.Aes128KW,                   // الگوریتم کلید (Key Wrapping)
-                        SecurityAlgorithms.Aes128CbcHmacSha256)        // الگوریتم رمزنگاری و امضا
+                        SecurityAlgorithms.Aes256KW,                   // الگوریتم کلید (Key Wrapping)
+                        SecurityAlgorithms.Aes256CbcHmacSha512)        // الگوریتم رمزنگاری و امضا
                 };
 
                 var handler = new JwtSecurityTokenHandler();
@@ -284,6 +285,7 @@ namespace Services
         {
             using var aes = Aes.Create(); // ایجاد شی AES
             aes.Key = key; // تنظیم کلید
+            aes.KeySize = 256; // تعیین اندازه کلید مورد انتظار
             aes.GenerateIV(); // تولید مقدار_اولیه تصادفی
 
             using var encryptor = aes.CreateEncryptor(); // ایجاد شی رمزنگار
@@ -310,6 +312,7 @@ namespace Services
             using var aes = Aes.Create();
             aes.Key = key; // تنظیم کلید
             aes.IV = iv; // تنظیم مقدار_اولیه
+            aes.KeySize = 256; // تعیین اندازه کلید مورد انتظار
             aes.Mode = CipherMode.CBC;
             aes.Padding = PaddingMode.PKCS7;
 

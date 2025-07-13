@@ -127,7 +127,8 @@ namespace Resources
 
         public MessageProvider(IStringLocalizerFactory factory)
         {
-            _localizer = factory.Create("SharedMessage", "BilanAPI");
+            var assemblyName = System.Reflection.Assembly.GetExecutingAssembly().GetName().Name!;
+            _localizer = factory.Create("SharedMessage", assemblyName);
             Errors = new Errors(_localizer);
             Successes = new Successes(_localizer);
         }

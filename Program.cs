@@ -79,7 +79,8 @@ builder.Services.AddRateLimiter(options =>
         });
     });
 
-    options.RejectionStatusCode = 429; // کد وضعیت HTTP برای رد درخواست بیش از حد
+    // کد وضعیت (اچ‌تی‌تی‌پی‌) برای رد درخواست بیش از حد
+    options.RejectionStatusCode = 429;
 });
 // ------------------- Services -------------------
 builder.Services.AddControllers();
@@ -110,7 +111,7 @@ var app = builder.Build();
 app.UseRequestLocalization(localizationOptions);
 
 // ------------------- Middleware -------------------
-app.UseRateLimiter(); 
+app.UseRateLimiter();
 
 if (app.Environment.IsDevelopment())
 {
@@ -118,7 +119,11 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+// توجه توجه توجه: اگر خط زیر کامنت شود برنامه می‌تواند بدون (اچ‌تی‌تی‌پی‌اس) هم کــــار کند
+// اگر چه در این برنامه دیتاها رمزنگاری می‌شود، ولی با غیر فعال کردن خط زیر ریسکهای زیادی
+// ایجاد خواهد شد. چون آی‌پی‌ها و هدرها و ... دیگر رمزنگاری نــخواهند شد و قابل شنود هستند
 app.UseHttpsRedirection();
+
 app.UseAuthorization();
 app.MapControllers();
 app.Run();

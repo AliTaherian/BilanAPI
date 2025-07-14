@@ -12,7 +12,7 @@ namespace Services
 {
     /// <summary>
     /// این کلاس مسئول رمزگشایی داده لاگین و صدور توکن جی‌دبلیوتی رمزنگاری‌شده است
-    ///<para>
+    /// <para>
     /// همچنین امکان رمزگشایی و بررسی امضای توکن جی‌دبلیوتی را فراهم می‌کند
     /// </para>
     /// </summary>
@@ -161,7 +161,7 @@ namespace Services
                 _logger.LogInformation(_localizer["DecryptingLoginData"]);
 
                 // رمزگشایی داده ورودی که با (ای‌ایی‌اس) رمزنگاری شده است
-                var decryptedJson = DecryptAes(encryptedLoginData, Keyresult.Data);
+                var decryptedJson = DecryptAes(encryptedLoginData, Keyresult.Data, _localizer);
 
                 // تبدیل رشته جیسون به دیکشنری
                 var credential = JsonSerializer.Deserialize<Models.User>(decryptedJson);
@@ -302,23 +302,52 @@ namespace Services
         /// </summary>
         /// <param name="encryptedBase64">رشته رمزنگاری‌شده بیس_64 که شامل مقدار_اولیه نیز هست</param>
         /// <param name="key">کلیدی که باید داده با آن رمزگشایی شود</param>
+        /// <param name="localizer">شي براي چندزباني کردن پيام‌ها</param>
         /// <returns>متن ساده رمزگشایی‌شده</returns>
-        public static string DecryptAes(string encryptedBase64, byte[] key)
+        public static string DecryptAes(string encryptedBase64, byte[] key, IStringLocalizer localizer)
         {
-            var data = Convert.FromBase64String(encryptedBase64); // تبدیل رشته به آرایه بایت
-            var iv = data.Take(16).ToArray(); // استخراج  مقدار_اولیه از ابتدای آرایه
-            var cipher = data.Skip(16).ToArray(); // استخراج داده رمزنگاری‌شده
+            try
+            {
+                // تبدیل رشته به آرایه بایت
+                var data = Convert.FromBase64String(encryptedBase64);
 
-            using var aes = Aes.Create();
-            aes.Key = key; // تنظیم کلید
-            aes.IV = iv; // تنظیم مقدار_اولیه
-            aes.KeySize = 256; // تعیین اندازه کلید مورد انتظار
-            aes.Mode = CipherMode.CBC;
-            aes.Padding = PaddingMode.PKCS7;
+                // طول رشته حداقل باید 16 کاراکتر باشد تا بتوان کلید را از آن استخراج کرد
+                // AES-256 uses an IV with a length of 16 bytes.
+                // If the data length is less than 16 bytes + minimum ciphertext length, the format is invalid.
+                if (data.Length < 16)
+                {
+                    throw new FormatException(localizer["EncryptedDataTooShort"]);
+                }
 
-            using var decryptor = aes.CreateDecryptor(); // ایجاد رمزگشا
-            var plain = decryptor.TransformFinalBlock(cipher, 0, cipher.Length); // رمزگشایی نهایی
-            return Encoding.UTF8.GetString(plain); // تبدیل بایت به رشته و بازگشت
+                var iv = data.Take(16).ToArray(); // استخراج مقدار_اولیه از ابتدای آرایه
+                var cipher = data.Skip(16).ToArray(); // استخراج داده رمزنگاری‌شده
+
+                using var aes = Aes.Create();
+                aes.Key = key; // تنظیم کلید
+                aes.IV = iv; // تنظیم مقدار_اولیه
+                aes.KeySize = 256; // تعیین اندازه کلید مورد انتظار
+                aes.Mode = CipherMode.CBC;
+                aes.Padding = PaddingMode.PKCS7;
+
+                using var decryptor = aes.CreateDecryptor(); // ایجاد رمزگشا
+                var plain = decryptor.TransformFinalBlock(cipher, 0, cipher.Length); // رمزگشایی نهایی
+                return Encoding.UTF8.GetString(plain); // تبدیل بایت به رشته و بازگشت
+            }
+            catch (FormatException ex)
+            {
+                // خطا در تبديل بيس64 يا فرمت داده
+                throw new CryptographicException(localizer["InvalidBase64OrMalformedData"], ex);
+            }
+            catch (CryptographicException ex)
+            {
+                // خطاهاي مربوط به رمزگشايي: مثلاً کليد اشتباه، مقدار_اوليه اشتباه، پدينگ نامعتبر
+                throw new CryptographicException(localizer["DecryptionFailedCorruptedData"], ex);
+            }
+            catch (Exception ex)
+            {
+                // هر خطاي غيرمنتظره ديگر
+                throw new CryptographicException(localizer["UnexpectedAesDecryptionError"], ex);
+            }
         }
 
         /// <summary>

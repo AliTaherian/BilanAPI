@@ -156,13 +156,22 @@
   <data name="DecryptingLoginData" xml:space="preserve">
     <value />
   </data>
+  <data name="DecryptionFailedCorruptedData" xml:space="preserve">
+    <value />
+  </data>
   <data name="Deleted" xml:space="preserve">
     <value />
   </data>
   <data name="DuplicateData" xml:space="preserve">
     <value />
   </data>
+  <data name="EncryptedDataTooShort" xml:space="preserve">
+    <value />
+  </data>
   <data name="GeneratedAesKeyHasBeenSent" xml:space="preserve">
+    <value />
+  </data>
+  <data name="InvalidBase64OrMalformedData" xml:space="preserve">
     <value />
   </data>
   <data name="InvalidInput" xml:space="preserve">
@@ -238,6 +247,9 @@
     <value />
   </data>
   <data name="TokenValidationRequest" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UnexpectedAesDecryptionError" xml:space="preserve">
     <value />
   </data>
   <data name="UnexpectedErrorInMethod" xml:space="preserve">

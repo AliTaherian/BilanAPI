@@ -156,14 +156,23 @@
   <data name="DecryptingLoginData" xml:space="preserve">
     <value>شروع رمزگشايي براي داده لاگين</value>
   </data>
+  <data name="DecryptionFailedCorruptedData" xml:space="preserve">
+    <value>رمزگشایی ناموفق: کلید، مقدار_اولیه یا داده خراب است</value>
+  </data>
   <data name="Deleted" xml:space="preserve">
     <value>رکورد با موفقیت حذف شد</value>
   </data>
   <data name="DuplicateData" xml:space="preserve">
     <value>داده تکراری است</value>
   </data>
+  <data name="EncryptedDataTooShort" xml:space="preserve">
+    <value>داده رمزنگاری شده برای استخراج مقدار_اولیه کوتاه است</value>
+  </data>
   <data name="GeneratedAesKeyHasBeenSent" xml:space="preserve">
     <value>کلید (ای‌ایی‌اس) تولید شده ارسال شد</value>
+  </data>
+  <data name="InvalidBase64OrMalformedData" xml:space="preserve">
+    <value>فرمت بیس۶۴ نامعتبر یا داده رمزنگاری شده ناقص است</value>
   </data>
   <data name="InvalidInput" xml:space="preserve">
     <value>مقدار ورودی صحیح نیست</value>
@@ -239,6 +248,9 @@
   </data>
   <data name="TokenValidationRequest" xml:space="preserve">
     <value>دريافت درخواست اعتبارسنجي توکن</value>
+  </data>
+  <data name="UnexpectedAesDecryptionError" xml:space="preserve">
+    <value>خطای غیرمنتظره در رمزگشایی (ای‌ایی‌اس) اتفاق افتاد</value>
   </data>
   <data name="UnexpectedErrorInMethod" xml:space="preserve">
     <value>خطای غیرمنتظره در متد {MethodName}: {Message}</value>

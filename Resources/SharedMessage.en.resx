@@ -156,14 +156,23 @@
   <data name="DecryptingLoginData" xml:space="preserve">
     <value>Starting decryption of login data</value>
   </data>
+  <data name="DecryptionFailedCorruptedData" xml:space="preserve">
+    <value>Decryption failed. Invalid key, IV, or corrupted data</value>
+  </data>
   <data name="Deleted" xml:space="preserve">
     <value>Record deleted successfully</value>
   </data>
   <data name="DuplicateData" xml:space="preserve">
     <value>Duplicate data</value>
   </data>
+  <data name="EncryptedDataTooShort" xml:space="preserve">
+    <value>Encrypted data is too short to contain a valid IV</value>
+  </data>
   <data name="GeneratedAesKeyHasBeenSent" xml:space="preserve">
     <value>Generated AES key sent</value>
+  </data>
+  <data name="InvalidBase64OrMalformedData" xml:space="preserve">
+    <value>Invalid Base64 format or malformed encrypted data</value>
   </data>
   <data name="InvalidInput" xml:space="preserve">
     <value>Invalid input value</value>
@@ -239,6 +248,9 @@
   </data>
   <data name="TokenValidationRequest" xml:space="preserve">
     <value>Token validation request received</value>
+  </data>
+  <data name="UnexpectedAesDecryptionError" xml:space="preserve">
+    <value>An unexpected error occurred during AES decryption</value>
   </data>
   <data name="UnexpectedErrorInMethod" xml:space="preserve">
     <value>Unexpected error in method {MethodName}: {Message}</value>

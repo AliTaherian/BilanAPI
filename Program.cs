@@ -3,6 +3,11 @@ using Microsoft.Extensions.Localization;
 using Microsoft.AspNetCore.Localization;
 using System.Globalization;
 using System.Threading.RateLimiting;
+using Asp.Versioning;
+using Asp.Versioning.ApiExplorer;
+using Microsoft.Extensions.Options;
+using Swashbuckle.AspNetCore.SwaggerGen;
+using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -82,15 +87,47 @@ builder.Services.AddRateLimiter(options =>
     // کد وضعیت (اچ‌تی‌تی‌پی‌) برای رد درخواست بیش از حد
     options.RejectionStatusCode = 429;
 });
+// ------------------- API Versioning -------------------
+// اضافه کردن سرويس‌هاي ورژن‌بندي API
+builder.Services.AddApiVersioning(options =>
+{
+    options.DefaultApiVersion = new ApiVersion(1, 0); // ورژن پيش‌فرض: 1.0
+    options.AssumeDefaultVersionWhenUnspecified = true; // اگر ورژن مشخص نشد، از ورژن پيش‌فرض استفاده کن
+    options.ReportApiVersions = true; // ورژن‌هاي پشتيباني شده را در هدر پاسخ اعلام کن
+
+    // نحوه خواندن ورژن از درخواست. مثلاً از مسیر فراخوانی اکشن
+    options.ApiVersionReader = new UrlSegmentApiVersionReader();
+    // يا اگر مي‌خواهيم از هدر استفاده کنيد
+    // options.ApiVersionReader = new HeaderApiVersionReader("api-version");
+    // يا از Query String
+    // options.ApiVersionReader = new QueryStringApiVersionReader("api-version");
+})
+.AddApiExplorer(options => // براي ادغام با Swagger
+{
+    // فرمت نام گروه براي Swagger UI (مثلاً "v1")
+    options.GroupNameFormat = "'v'VVV";
+    // جايگزيني پارامتر ورژن در مسير URL
+    options.SubstituteApiVersionInUrl = true;
+});
 // ------------------- Services -------------------
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+
+builder.Services.AddSwaggerGen(); // اين خط بايد بعد از AddApiExplorer باشد
+
+// پيکربندي (سواگر) براي پشتيباني از ورژن‌بندي
+builder.Services.ConfigureOptions<ConfigureSwaggerOptions>();
+
+
 builder.Services.AddMemoryCache();
 builder.Services.AddLogging();
 
-// افزودن سرویس MessageProvider به عنوان Scoped
-builder.Services.AddScoped<Resources.MessageProvider>();
+// افزودن سرويس MessageProvider به عنوان Scoped
+builder.Services.AddScoped<Resources.MessageProvider>(sp =>
+{
+    var factory = sp.GetRequiredService<IStringLocalizerFactory>();
+    return new Resources.MessageProvider(factory);
+});
 
 // تنظیم سرویس SecureTokenService
 builder.Services.AddScoped<Services.SecureTokenService>(sp =>
@@ -116,7 +153,16 @@ app.UseRateLimiter();
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
-    app.UseSwaggerUI();
+    // فعال‌سازي Swagger UI براي پشتيباني از ورژن‌هاي مختلف
+    app.UseSwaggerUI(options =>
+    {
+        var apiVersionDescriptionProvider = app.Services.GetRequiredService<IApiVersionDescriptionProvider>();
+        foreach (var description in apiVersionDescriptionProvider.ApiVersionDescriptions)
+        {
+            options.SwaggerEndpoint($"/swagger/{description.GroupName}/swagger.json",
+                description.GroupName.ToUpperInvariant());
+        }
+    });
 }
 
 // توجه توجه توجه: اگر خط زیر کامنت شود برنامه می‌تواند بدون (اچ‌تی‌تی‌پی‌اس) هم کــــار کند
@@ -127,3 +173,39 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
 app.Run();
+
+
+
+// کلاس کمکي براي پيکربندي (سواگر) با ورژن‌بندي
+public class ConfigureSwaggerOptions : IConfigureOptions<SwaggerGenOptions>
+{
+    private readonly IApiVersionDescriptionProvider _provider;
+
+    public ConfigureSwaggerOptions(IApiVersionDescriptionProvider provider) => _provider = provider;
+
+    public void Configure(SwaggerGenOptions options)
+    {
+        // اضافه کردن يک (سواگر داکیومنت) براي هر ورژن از برنامه
+        foreach (var description in _provider.ApiVersionDescriptions)
+        {
+            options.SwaggerDoc(description.GroupName, CreateVersionInfo(description));
+        }
+    }
+
+    private OpenApiInfo CreateVersionInfo(ApiVersionDescription description)
+    {
+        var info = new OpenApiInfo()
+        {
+            Title = "Bilan API", // نام API
+            Version = description.ApiVersion.ToString(),
+            Description = "This is a standard API that can be used for developing various applications.", // توضيحات API
+        };
+
+        if (description.IsDeprecated)
+        {
+            info.Description += " This API version has been deprecated.";
+        }
+
+        return info;
+    }
+}

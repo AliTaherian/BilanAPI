@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using Resources;
 using Services;
+using Asp.Versioning;
 
 namespace Controllers
 {
@@ -10,7 +11,10 @@ namespace Controllers
     /// کنترلر احراز هویت که عملیات لاگین و بررسی توکن رمزنگاری‌شده را انجام می‌دهد
     /// </summary>
     [ApiController]
-    [Route("api/[controller]")]
+    // اعلام پشتيباني از ورژن 1.0
+    [ApiVersion("1.0")]
+    // تغيير مسير براي شامل شدن ورژن
+    [Route("api/v{version:apiVersion}/[controller]")]
     public class AuthController : ControllerBase
     {
         #region  variable Definition

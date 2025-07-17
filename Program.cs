@@ -170,6 +170,7 @@ if (app.Environment.IsDevelopment())
 // ایجاد خواهد شد. چون آی‌پی‌ها و هدرها و ... دیگر رمزنگاری نــخواهند شد و قابل شنود هستند
 app.UseHttpsRedirection();
 
+// پیکربندی احراز هویت
 app.UseAuthorization();
 app.MapControllers();
 app.Run();

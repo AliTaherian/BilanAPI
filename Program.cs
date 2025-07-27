@@ -8,6 +8,8 @@ using Asp.Versioning.ApiExplorer;
 using Microsoft.Extensions.Options;
 using Swashbuckle.AspNetCore.SwaggerGen;
 using Microsoft.OpenApi.Models;
+using System.Reflection; 
+using System.IO; 
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -152,8 +154,9 @@ app.UseRateLimiter();
 
 if (app.Environment.IsDevelopment())
 {
+    // فعال سازی (سواگر) برای تولید داکیومنتها در قالب جیسون
     app.UseSwagger();
-    // فعال‌سازي Swagger UI براي پشتيباني از ورژن‌هاي مختلف
+    // فعال‌سازي (سواگر یو‌آی) براي نمایش داکیومنت ها و پشتيباني از ورژن‌هاي مختلف
     app.UseSwaggerUI(options =>
     {
         var apiVersionDescriptionProvider = app.Services.GetRequiredService<IApiVersionDescriptionProvider>();
@@ -190,6 +193,22 @@ public class ConfigureSwaggerOptions : IConfigureOptions<SwaggerGenOptions>
         foreach (var description in _provider.ApiVersionDescriptions)
         {
             options.SwaggerDoc(description.GroupName, CreateVersionInfo(description));
+        }
+
+        // دريافت نام فايل مستندات از اسمبلي اصلي برنامه
+        var xmlFilename = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+        // ساخت مسير کامل فايل مستندات
+        var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFilename);
+
+        // بررسي وجود فايل و اضافه کردن آن به سواگر
+        if (File.Exists(xmlPath))
+        {
+            options.IncludeXmlComments(xmlPath);
+        }
+        else
+        {
+            // يک لاگ هشدار در صورتی که فايل مستندات پيدا نشد
+            Console.WriteLine($"Warning: XML documentation file not found at {xmlPath}");
         }
     }
 

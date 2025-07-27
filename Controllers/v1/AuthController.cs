@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Authorization;
 namespace Controllers.v1
 {
     /// <summary>
-    /// کنترلر احراز هویت که عملیات لاگین و بررسی توکن رمزنگاری‌شده را انجام می‌دهد
+    /// Authentication controller responsible for handling login and encrypted token validation
     /// </summary>
     [ApiController]
     [Authorize] // این کنترلر به طور پیش‌فرض نیاز به احراز هویت دارد
@@ -26,9 +26,9 @@ namespace Controllers.v1
 
         #region  Constructors
         /// <summary>
-        /// سازنده کنترلر
+        /// Controller Constructors
         /// </summary>
-        /// <param name="service">سرویس مدیریت توکن‌های امن</param>
+        /// <param name="service">Secure Token Management Service</param>
         public AuthController(SecureTokenService service, ILogger<AuthController> logger, MessageProvider message, IStringLocalizerFactory factory)
         {
             _service = service;
@@ -41,13 +41,16 @@ namespace Controllers.v1
 
         #region Controlleres
         /// <summary>
-        /// تولید کلید (ای‌ایی‌اس) و بازگرداندن آن به صورت رمزنگاری‌شده با (آر‌اس‌ای) سرور
+        /// Generates an AES key and returns it encrypted using the server's RSA public key.
         /// </summary>
-        /// <returns>رشته بیس۶۴ حاوی کلید (ای‌ایی‌اس) رمزنگاری‌شده با (آر‌اس‌ای) سرور</returns>
+        /// <returns>A Base64-encoded string containing the AES key encrypted with the server's RSA public key.</returns>
         [HttpPost("getaeskey")]
         [AllowAnonymous] // این خط (نیاز به احراز هویت) روی کلاس را برای اکشن زیر نادیده می‌گیرد
         public IActionResult GenerateEncryptedAesKey()
         {
+            // وظیفه این اکشن تولید کلید (ای‌ایی‌اس) و بازگرداندن رشته بیس۶۴
+            //     حاوی کلید (ای‌ایی‌اس) رمزنگاری‌شده با (آر‌اس‌ای) سرور می‌باشد
+
             _logger.LogInformation(_localizer["AesKeyGenerationRequestReceived"]);
 
             var result = _service.GenerateEncryptedAesKey();
@@ -63,14 +66,20 @@ namespace Controllers.v1
         }
 
         /// <summary>
-        /// دریافت داده لاگین رمزنگاری‌شده، احراز هویت و صدور توکن جی‌دبلیوتی رمزنگاری‌شده (JWE)
+        /// Receives encrypted login data, performs authentication, and issues a JWE (JSON Web Encryption) token upon success.
         /// </summary>
-        /// <param name="encryptedLogin">رشته رمزنگاری‌شده جیسون شامل نمونه ای از کلاس کاربر می‌باشد</param>
-        /// <returns>در صورت موفقيت توکن رمزنگاری‌شده، در غير اين صورت پاسخ خطا با کد و پيام مناسب</returns>
+        /// <param name="encryptedLogin">A string containing an encrypted JSON object representing a user instance.</param>
+        /// <returns>
+        /// On success, returns an encrypted JWT (JWE); otherwise, returns an error response with appropriate status code and message.
+        /// </returns>
         [HttpPost("login")]
         [AllowAnonymous] // این خط (نیاز به احراز هویت) روی کلاس را برای اکشن زیر نادیده می‌گیرد
         public async Task<IActionResult> Login([FromBody] string encryptedLogin)
         {
+            // وظیفه این اکشن دریافت رشته رمزنگــــــــــاری‌شده جیسون شامل نمونه‌ای از کلاس کاربر می‌باشد
+            // سپس احــــــراز هویت و صدور توکن جی‌دبلیوتی رمزنگاری‌شده (جی‌دبلیو‌ایی) انجام می‌شود.در صورت
+            // موفقيت توکن رمزنگاری‌شده، در غير اين صورت پاسخ خطا با کد و پيام مناسب برگردانده خواهد شد
+
             _logger.LogInformation(_localizer["LoginRequestReceived"]);
             var tokenResult = _service.DecryptLoginAndIssueJwt(encryptedLogin);
 
@@ -92,13 +101,23 @@ namespace Controllers.v1
         }
 
         /// <summary>
-        /// این اکشن برای کلاینت طراحی شده است تا بتواند به صورت دستی و در صورت نیاز، اعتبار یک توکن (جی‌دبلیوتی) رمزنگاری‌شده را از سرور استعلام کند (بررسی صحت و اعتبار زمانی) و اطلاعات کاربر را دریافت نماید
+        /// Designed for client-side use to manually validate an encrypted JWT (JWE) by querying the server.  
+        /// Verifies the token's integrity and expiration, and returns the associated user identity if valid.
         /// </summary>
-        /// <param name="encryptedJwt">رشته توکن (جی‌دبلیوتی)، رمزنگاری و امضاء شده</param>
-        /// <returns>در صورت معتبر بودن توکن، اطلاعات هویتی کاربر به همراه اعلام موفقيت، در غير اين صورت پيام خطا برگردانده می‌شود</returns>
+        /// <param name="encryptedJwt">A signed and encrypted JWT (JSON Web Token) string.</param>
+        /// <returns>
+        /// If the token is valid, returns the user's identity information along with a success status;  
+        /// otherwise, returns an appropriate error message.
+        /// </returns>
         [HttpPost("verify")]
         public IActionResult Verify([FromBody] string encryptedJwt)
         {
+            // این اکشن برای کلایـــنت طراحی شده است تا بتواند به صورت دستـــی و در صورت نیاز
+            // رشته توکن (جی‌دبلیوتی) رمزنگاری و امضاء شده را برای سرور ارسال کند و اعتبـــار
+            // توکن (صحت توکن و اعتبار زمانی) را از سرور استعـــــلام کند. در صورت معتبر بودن
+            // توکن، اطلاعات هویتی کاربر به همراه اعلام موفقيت را از سرور دریافت نماید. همچنین
+            //                          در صورت نامعتبر بودن، پيام خطای مناسب برگردانده می‌شود
+
             _logger.LogInformation(_localizer["TokenValidationRequest"]);
 
             var validationResult = _service.DecryptAndValidateToken(encryptedJwt);
@@ -127,16 +146,21 @@ namespace Controllers.v1
         }
 
         /// <summary>
-        /// این متد نمونه مثالی از پیاده سازی کنترلرهای سفارشی برنامه می‌باشد
-        /// <para>این متد به صورت ویرچوال نوشته شده. یعنی میتواند در ورژن دو باز نویسی شود</para>
+        /// Demonstrates a sample implementation of a custom controller method in the application.
+        /// <para>This method is marked as virtual, allowing it to be overridden in version 2.</para>
         /// </summary>
-        /// <param name="encryptedJwt"></param>
-        /// <returns>خروجی استاندارد</returns>
+        /// <param name="Parameter">Sample input parameter</param>
+        /// <returns>A standardized response object</returns>
         [Authorize(Roles = "Admin, User")] // دسترسی برای هر دو نقش
         [HttpPost("DoSomething")]
         public virtual IActionResult DoSomething([FromBody] string Parameter)
         {
-
+            // این اکشن نمونه مثالی از پیاده سازی اکشن‌های سفــــــارشی برنامه می‌باشد
+            // این اکشن به صورت ویرچوال نوشته شده. یعنی میتواند در ورژن دو باز نویسی
+            //                                 شود. همچنین خروجی آن استاندارد می‌باشد
+            //
+            //
+            //
             // بررسی کنید که کاربر احراز هویت شده باشد
             // این بررسی اضافی و غیرضروری است. چون اگر احراز هویت نشده باشد اصلا وارد این متد نمی‌شود
             // ولی شرط زیر رو اینجا گذاشتم تا یادم بمونه این کار رو هم می‌شه کرد
@@ -178,7 +202,6 @@ namespace Controllers.v1
 
             }
         }
-
 
         #endregion
     }

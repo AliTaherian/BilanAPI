@@ -88,6 +88,8 @@ namespace Controllers.v1
                 _logger.LogWarning(_localizer["LoginFailed"], tokenResult.Message);
 
                 // دو ثانیه تأخیر برای کاهش سرعت حمله احتمالی هکرها
+                // اگر از ترد استفاده کنیم، منابع سرور سریع پر می‌شود
+                //                  برای همین از تسک استفاده شده است
                 await Task.Delay(2000);
 
                 var failureResult = Models.ResultModel<string>.Failure(_messages.Errors.AuthenticationFailed);

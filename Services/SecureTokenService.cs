@@ -117,6 +117,8 @@ namespace Services
 
                     _logger.LogInformation(_localizer["NewAesKeyGenerated"]);
                 }
+                // با کمک خط زیر میتوانیم کلید تولید شده را به صورت رشته‌ای ببینیم
+                //string resuPPPlt = Convert.ToBase64String(aesKey);
 
                 // تبدیل کلید عمومی (آر‌اس‌ای) از بیس۶۴ به آرایه بایت و بارگذاری در (آر‌اس‌ای) ایجاد شده
                 using var rsa = RSA.Create();
@@ -283,12 +285,14 @@ namespace Services
         /// <returns>رشته رمزنگاری‌شده به صورت بیس_64 که شامل مقدار_اولیه نیز هست</returns>
         public static string EncryptAes(string plainText, byte[] key)
         {
-            using var aes = Aes.Create(); // ایجاد شی AES
-            aes.Key = key; // تنظیم کلید
+            var aes = Aes.Create(); // ایجاد شی AES
             aes.KeySize = 256; // تعیین اندازه کلید مورد انتظار
+            aes.Key = key; // تنظیم کلید
+            aes.Mode = CipherMode.CBC;
+            aes.Padding = PaddingMode.PKCS7;
             aes.GenerateIV(); // تولید مقدار_اولیه تصادفی
 
-            using var encryptor = aes.CreateEncryptor(); // ایجاد شی رمزنگار
+            var encryptor = aes.CreateEncryptor(); // ایجاد شی رمزنگار
             var inputBytes = Encoding.UTF8.GetBytes(plainText); // تبدیل متن به بایت
             var encrypted = encryptor.TransformFinalBlock(inputBytes, 0, inputBytes.Length); // رمزنگاری
 
@@ -322,14 +326,14 @@ namespace Services
                 var iv = data.Take(16).ToArray(); // استخراج مقدار_اولیه از ابتدای آرایه
                 var cipher = data.Skip(16).ToArray(); // استخراج داده رمزنگاری‌شده
 
-                using var aes = Aes.Create();
+                var aes = Aes.Create();
+                aes.KeySize = 256; // تعیین اندازه کلید مورد انتظار
                 aes.Key = key; // تنظیم کلید
                 aes.IV = iv; // تنظیم مقدار_اولیه
-                aes.KeySize = 256; // تعیین اندازه کلید مورد انتظار
                 aes.Mode = CipherMode.CBC;
                 aes.Padding = PaddingMode.PKCS7;
 
-                using var decryptor = aes.CreateDecryptor(); // ایجاد رمزگشا
+                var decryptor = aes.CreateDecryptor(); // ایجاد رمزگشا
                 var plain = decryptor.TransformFinalBlock(cipher, 0, cipher.Length); // رمزگشایی نهایی
                 return Encoding.UTF8.GetString(plain); // تبدیل بایت به رشته و بازگشت
             }

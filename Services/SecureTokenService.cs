@@ -22,11 +22,11 @@ namespace Services
         /// <summary>
         /// کلید 36 بایتی برای امضاء توکن جی‌دبلیوتی که فقط سرور باید از آن آگاه باشد و برای کلاینت ارسال نمی‌شود
         /// </summary>
-        private readonly byte[] _jwtSigningKey;
+        public static readonly byte[] JwtSigningKey = Encoding.UTF8.GetBytes("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
         /// <summary>
         /// کلید 32 بایتی برای رمزنگاری توکن جی‌دبلیوتی که فقط سرور باید از آن آگاه باشد و برای کلاینت ارسال نمی‌شود
         /// </summary>
-        private readonly byte[] _jwtEncryptionKey;
+        public static readonly byte[] JwtEncryptionKey = Encoding.UTF8.GetBytes("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
         /// <summary>
         /// کلید عمومی (آر‌اس‌ای) که از بیرون توسط کلاینت اعلام شده است
         /// </summary>
@@ -66,12 +66,10 @@ namespace Services
                 throw new Exception(_localizer["RsaPublicKeyInvalidFormat"]);
             }
             //
-            _jwtSigningKey = Encoding.UTF8.GetBytes("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
-            if (_jwtSigningKey.Length < 32)
+            if (SecureTokenService.JwtSigningKey.Length < 32)
                 throw new Exception(_localizer["JwtSigningKeyLengthInvalid"]);
             //
-            _jwtEncryptionKey = Encoding.UTF8.GetBytes("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
-            if (_jwtEncryptionKey.Length != 32)
+            if (SecureTokenService.JwtEncryptionKey.Length != 32)
                 throw new Exception(_localizer["JwtEncryptionKeyLengthInvalid"]);
             //
             var expirationStr = config["JwtSettings:Expiration"];
@@ -187,7 +185,7 @@ namespace Services
                 var claims = new[]
                 {
                     new Claim(JwtRegisteredClaimNames.Sub, credential.Name!),              // شناسه اصلی کاربر
-                    new Claim(ClaimTypes.NameIdentifier, credential.Serial.ToString()!),   // شناسه یکتا
+                    new Claim(ClaimTypes.SerialNumber, credential.Serial.ToString()!),   // شناسه یکتا
                     new Claim(ClaimTypes.Name, credential.Name!),                          // نام کاربر
                     new Claim(ClaimTypes.Role, credential.Role??string.Empty),             // نقش کاربر
                     new Claim(JwtRegisteredClaimNames.Iat,                                 // زمان ایجاد
@@ -196,7 +194,7 @@ namespace Services
                 };
 
                 // ساخت کلید امضای جی‌دبلیوتی جهت اعتبار سنجی توکن
-                var signingKey = new SymmetricSecurityKey(_jwtSigningKey);
+                var signingKey = new SymmetricSecurityKey(SecureTokenService.JwtSigningKey);
 
                 // ایجاد توکن جی‌دبلیوتی با امضا و زمان انقضا
                 var tokenDescriptor = new SecurityTokenDescriptor
@@ -212,7 +210,7 @@ namespace Services
 
                     // رمزنگاری توکن جی‌دبلیوتی
                     EncryptingCredentials = new EncryptingCredentials(
-                        new SymmetricSecurityKey(_jwtEncryptionKey),
+                        new SymmetricSecurityKey(SecureTokenService.JwtEncryptionKey),
                         SecurityAlgorithms.Aes256KW,                   // الگوریتم کلید (Key Wrapping)
                         SecurityAlgorithms.Aes256CbcHmacSha512)        // الگوریتم رمزنگاری و امضا
                 };
@@ -249,8 +247,8 @@ namespace Services
                     ValidateAudience = false,
                     ValidateLifetime = true,
                     ValidateIssuerSigningKey = true,
-                    IssuerSigningKey = new SymmetricSecurityKey(_jwtSigningKey),  // بررسی امضا
-                    TokenDecryptionKey = new SymmetricSecurityKey(_jwtEncryptionKey) // رمزگشایی JWE
+                    IssuerSigningKey = new SymmetricSecurityKey(SecureTokenService.JwtSigningKey),  // بررسی امضا
+                    TokenDecryptionKey = new SymmetricSecurityKey(SecureTokenService.JwtEncryptionKey) // رمزگشایی JWE
                 };
 
                 // بررسی صحت امضا و زمان انقضای توکن
@@ -364,7 +362,7 @@ namespace Services
         private static bool UserLogin(ref Models.User credential)
         {
             // این متد لازم است بعدا نوشته شود
-            if (credential.OfficeSerial == 1 && credential.Name == "Admin" && credential.Password == "1234")
+            if (credential.OfficeSerial == 1 && credential.Name == "Taherian" && credential.Password == "1234")
             {
                 credential.Role = "Admin";
                 credential.Serial = 1;

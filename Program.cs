@@ -8,8 +8,9 @@ using Asp.Versioning.ApiExplorer;
 using Microsoft.Extensions.Options;
 using Swashbuckle.AspNetCore.SwaggerGen;
 using Microsoft.OpenApi.Models;
-using System.Reflection; 
-using System.IO; 
+using System.Reflection;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -142,6 +143,41 @@ builder.Services.AddScoped<Services.SecureTokenService>(sp =>
     return new Services.SecureTokenService(logger, factory, message, config, cache);
 });
 
+// ------------------- پيکربندي احراز هويت با JWT -------------------
+
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    // اين بخش نحوه اعتبارسنجي توکن را مشخص مي‌کند
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = false, // صادرکننده توکن را بررسي نمي‌کنيم
+        ValidateAudience = false, // مخاطب توکن را بررسي نمي‌کنيم
+        ValidateLifetime = true, // بررسي زمان انقضاي توکن
+        ValidateIssuerSigningKey = true, // بررسي امضاي توکن
+
+        // کليد امضاي توکن که براي اعتبارسنجي استفاده مي‌شود
+        IssuerSigningKey = new SymmetricSecurityKey(Services.SecureTokenService.JwtSigningKey),
+
+        // کليد رمزنگاري توکن (جی‌دبلیوایی) که براي رمزگشايي استفاده مي‌شود
+        TokenDecryptionKey = new SymmetricSecurityKey(Services.SecureTokenService.JwtEncryptionKey),
+
+        // الگوريتم‌هاي رمزنگاري و امضاي مورد استفاده در توکن
+        // اين الگوريتم‌ها بايد با آنچه در SecureTokenService براي ساخت توکن استفاده شده، مطابقت داشته باشد
+        TokenDecryptionKeyResolver = (token, securityToken, kid, parameters) =>
+        {
+            var keys = new List<SecurityKey>();
+            keys.Add(new SymmetricSecurityKey(Services.SecureTokenService.JwtEncryptionKey));
+            return keys;
+        }
+    };
+});
+
+builder.Services.AddAuthorization();
 // ------------------- Application -------------------
 var app = builder.Build();
 
@@ -174,6 +210,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 // پیکربندی احراز هویت
+app.UseAuthentication(); 
 app.UseAuthorization();
 app.MapControllers();
 app.Run();

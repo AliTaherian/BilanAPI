@@ -112,7 +112,8 @@ namespace Controllers.v1
         /// otherwise, returns an appropriate error message.
         /// </returns>
         [HttpPost("verify")]
-        public IActionResult Verify([FromBody] string encryptedJwt)
+        [Authorize(Roles = "Admin")] // دسترسی برای نقش مدیر
+        public async Task<IActionResult> Verify([FromBody] string encryptedJwt)
         {
             // این اکشن برای کلایـــنت طراحی شده است تا بتواند به صورت دستـــی و در صورت نیاز
             // رشته توکن (جی‌دبلیوتی) رمزنگاری و امضاء شده را برای سرور ارسال کند و اعتبـــار
@@ -137,7 +138,7 @@ namespace Controllers.v1
             var principal = validationResult.Data!;
             var userInfo = new
             {
-                Serial = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? string.Empty,
+                Serial = principal.FindFirst(ClaimTypes.SerialNumber)?.Value ?? string.Empty,
                 Name = principal.Identity?.Name ?? string.Empty,
                 Role = principal.FindFirst(ClaimTypes.Role)?.Value ?? string.Empty
             };

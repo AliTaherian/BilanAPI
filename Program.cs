@@ -36,7 +36,7 @@ var localizationOptions = new RequestLocalizationOptions
 {
     // زبان پیش‌فرض برنامه
     DefaultRequestCulture = new RequestCulture("fa"),
-    // زبان‌های پشتیبانی شده برای UI و محتوا
+    // زبان‌های پشتیبانی شده برای سمت کلاینت و محتوا
     SupportedCultures = supportedCultures.Select(c => new CultureInfo(c)).ToList(),
     SupportedUICultures = supportedCultures.Select(c => new CultureInfo(c)).ToList(),
     // ارائه‌دهندگان تشخیص زبان. ترتیب در اینجا اهمیت دارد!
@@ -88,7 +88,7 @@ builder.Services.AddRateLimiter(options =>
     });
 
     // کد وضعیت (اچ‌تی‌تی‌پی‌) برای رد درخواست بیش از حد
-    options.RejectionStatusCode = 429;
+    options.RejectionStatusCode = 429; // Too Many Requests
 });
 // ------------------- API Versioning -------------------
 // اضافه کردن سرويس‌هاي ورژن‌بندي API
@@ -116,7 +116,8 @@ builder.Services.AddApiVersioning(options =>
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
-builder.Services.AddSwaggerGen(); // اين خط بايد بعد از AddApiExplorer باشد
+// اين خط بايد بعد از AddApiExplorer باشد
+builder.Services.AddSwaggerGen();
 
 // پيکربندي (سواگر) براي پشتيباني از ورژن‌بندي
 builder.Services.ConfigureOptions<ConfigureSwaggerOptions>();
